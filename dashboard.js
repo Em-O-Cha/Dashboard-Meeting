@@ -678,13 +678,13 @@ function renderTargets(data) {
     + '<div class="table-scroll"><table class="data-table"><thead><tr><th>เดือน</th><th>เป้าหมาย</th><th>ยอดขายจริง</th><th>% ที่ทำได้</th><th>ออเดอร์</th></tr></thead><tbody>'
     + months.map(function (m) {
       var pctText = m.pct === null ? (m.noTarget ? '<span class="tag tag-ungrouped">ยังไม่ตั้งเป้า</span>' : '-') : m.pct.toFixed(1) + '%';
-      return '<tr><td>' + escHtml(m.month) + '</td><td>' + fmtMoney(m.targetTotal) + '</td><td>' + fmtMoney(m.actualTotal) + '</td><td>' + pctText + '</td><td>' + fmtNum(m.actualOrders) + '</td></tr>';
+      return '<tr><td>' + escHtml(thMonthAny_(m.month)) + '</td><td>' + fmtMoney(m.targetTotal) + '</td><td>' + fmtMoney(m.actualTotal) + '</td><td>' + pctText + '</td><td>' + fmtNum(m.actualOrders) + '</td></tr>';
     }).join('')
     + '</tbody></table></div>';
   renderChart('targetsChart', {
     type: 'bar',
     data: {
-      labels: months.map(function (m) { return m.month; }),
+      labels: months.map(function (m) { return thMonthAny_(m.month); }),
       datasets: [
         { label: 'เป้าหมาย', data: months.map(function (m) { return m.targetTotal; }), backgroundColor: 'rgba(165,13,12,.35)' },
         { label: 'ยอดขายจริง', data: months.map(function (m) { return m.actualTotal; }), backgroundColor: 'rgba(46,125,50,.65)' }
@@ -823,12 +823,12 @@ function renderCustomers(result) {
   body.innerHTML = (result.note ? '<div class="info-note">' + escHtml(result.note) + '</div>' : '')
     + '<div class="chart-wrap"><canvas id="customersChart"></canvas></div>'
     + '<div class="table-scroll"><table class="data-table"><thead><tr><th>เดือน</th><th>ลูกค้า Active</th><th>ลูกค้าใหม่</th><th>ซื้อซ้ำในเดือนเดียวกัน</th><th>ซื้อต่อเนื่องจากเดือนก่อน</th><th>ออเดอร์รวม</th><th></th></tr></thead><tbody>'
-    + monthly.map(function (m) { return '<tr><td>' + escHtml(m.month) + '</td><td>' + fmtNum(m.totalActiveCustomers) + '</td><td>' + fmtNum(m.newCustomers) + '</td><td>' + fmtNum(m.repeatSameMonth) + '</td><td>' + fmtNum(m.continuingFromPrevMonth) + '</td><td>' + fmtNum(m.totalOrders) + '</td><td><button class="btn btn-outline btn-sm" onclick="openCustomerDetail(\'' + m.month + '\')">ดูคนซื้อซ้ำ</button></td></tr>'; }).join('')
+    + monthly.map(function (m) { return '<tr><td>' + escHtml(thMonthAny_(m.month)) + '</td><td>' + fmtNum(m.totalActiveCustomers) + '</td><td>' + fmtNum(m.newCustomers) + '</td><td>' + fmtNum(m.repeatSameMonth) + '</td><td>' + fmtNum(m.continuingFromPrevMonth) + '</td><td>' + fmtNum(m.totalOrders) + '</td><td><button class="btn btn-outline btn-sm" onclick="openCustomerDetail(\'' + m.month + '\')">ดูคนซื้อซ้ำ</button></td></tr>'; }).join('')
     + '</tbody></table></div>';
   renderChart('customersChart', {
     type: 'bar',
     data: {
-      labels: monthly.map(function (m) { return m.month; }),
+      labels: monthly.map(function (m) { return thMonthAny_(m.month); }),
       datasets: [
         { label: 'ลูกค้าใหม่', data: monthly.map(function (m) { return m.newCustomers; }), backgroundColor: PALETTE_[0] },
         { label: 'ซื้อซ้ำในเดือนเดียวกัน', data: monthly.map(function (m) { return m.repeatSameMonth; }), backgroundColor: PALETTE_[1] },
@@ -958,6 +958,20 @@ function renderMembersGen(data) {
 
 // ==================== Report 11: Province / Region ====================
 
+// เดือนที่มาจากชีตเป็นชื่ออังกฤษ ("November") หรือ "2026-11" → ไทย (ผู้ใช้ขอ 29/11/69: โหมดไทยต้องเป็นวันที่ไทย)
+var EN_MONTH_NAMES_ = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
+var THAI_MONTHS_FULL_ = ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'];
+function thMonthAny_(s) {
+  s = String(s == null ? '' : s).trim();
+  if (/^\d{4}-\d{2}$/.test(s)) return monthKeyToThaiLabel_(s);
+  var m = s.match(/^([A-Za-z]+)\.?(?:\s+(\d{4}))?$/);
+  if (m) {
+    var k = m[1].toLowerCase(), i = EN_MONTH_NAMES_.indexOf(k);
+    if (i < 0) EN_MONTH_NAMES_.forEach(function (n, j) { if (k.length >= 3 && n.indexOf(k) === 0) i = j; });
+    if (i >= 0) return THAI_MONTHS_FULL_[i] + (m[2] ? ' ' + (+m[2] < 2400 ? +m[2] + 543 : +m[2]) : '');
+  }
+  return s;
+}
 function monthKeyToThaiLabel_(mk) {
   var parts = mk.split('-');
   var y = +parts[0], m = +parts[1] - 1;
