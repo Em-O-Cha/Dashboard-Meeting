@@ -1199,6 +1199,15 @@ function renderPurpose(d) {
     }).join('')
     + '<tr class="row-total"><td>รวม</td><td>' + fmtNum(d.answered) + '</td><td>100%</td><td>' + fmtMoney(tRev) + '</td></tr>'
     + '</tbody></table></div>';
+  // ⚡ (6/12/69) เหตุผลที่ลูกค้าพิมพ์เองเมื่อเลือก "อื่น ๆ"
+  answered.forEach(function (r) {
+    if (!r.reasons || !r.reasons.length) return;
+    h += '<div style="margin-top:12px;padding:10px 12px;border:1px solid #f0e2c8;background:#fffaf0;border-radius:10px">'
+      + '<div style="font-weight:600;margin-bottom:6px">เหตุผลที่ลูกค้าระบุ (' + escHtml(r.purpose) + ')</div>'
+      + '<ul style="margin:0;padding-left:18px;line-height:1.7">' + r.reasons.map(function (x) {
+        return '<li>' + escHtml(x.text) + (x.n > 1 ? ' <span style="color:#6b7280">· ' + fmtNum(x.n) + ' ออเดอร์</span>' : '') + '</li>';
+      }).join('') + '</ul></div>';
+  });
   body.innerHTML = h;
 }
 
