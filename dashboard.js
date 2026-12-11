@@ -1180,10 +1180,10 @@ function renderPurpose(d) {
   if (!d) { body.innerHTML = '<div class="empty-note">ยังไม่มีข้อมูล (รอ API รุ่นใหม่)</div>'; return; }
   // ⚡ (28/10/69) ไม่แสดงออเดอร์ที่ไม่ได้ระบุ (ไม่ตอบ / ก่อนเริ่มถาม) — นับเฉพาะออเดอร์ที่ลูกค้าตอบ
   var answered = d.rows.filter(function (r) { return r.purpose !== 'ไม่ได้ระบุ'; });
-  if (!answered.length) { body.innerHTML = '<div class="empty-note">ยังไม่มีลูกค้า LINE Shop ตอบในช่วงวันที่นี้</div>'; return; }
+  if (!answered.length) { body.innerHTML = '<div class="empty-note">ยังไม่มีลูกค้า LINE Shop ตอบ</div>'; return; }
   var max = Math.max.apply(null, answered.map(function (r) { return r.orders; }).concat([1]));
   var pct = function (n, t) { return t ? (Math.round(n * 1000 / t) / 10) + '%' : '-'; };
-  var h = '<div class="report-sub" style="margin-bottom:8px">ลูกค้าตอบ ' + fmtNum(d.answered) + ' ออเดอร์</div>';
+  var h = '<div class="report-sub" style="margin-bottom:8px">ลูกค้าตอบทั้งหมด ' + fmtNum(d.answered) + ' ออเดอร์ (ตั้งแต่ 8 ต.ค. 69)</div>';
   {
     h += '<div class="hbar-list">' + answered.map(function (r, i) {
       return '<div class="hbar-row"><div class="hbar-top"><span class="hbar-label">' + escHtml(r.purpose) + '</span><span class="hbar-value">' + fmtNum(r.orders) + ' ออเดอร์ · ' + pct(r.orders, d.answered) + '</span></div>'
