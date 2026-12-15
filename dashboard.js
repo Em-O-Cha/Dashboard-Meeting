@@ -1108,11 +1108,6 @@ function renderChiliSize(cs) {
     h += '<div style="font-weight:700;margin:14px 0 6px">แยกตาม Ad (กระปุก)</div>'
       + ctable(['Ad', '230 ก.', '120 ก.'], sizeRows(cs.ads, 'ad'));
   }
-  if (cs.launch) {
-    h += '<div style="font-weight:700;margin:14px 0 6px;color:#e65100">🚀 เทียบช่วงเปิดตัว แยกตาม Ad (นับจากวันที่ขายกระปุกแรก)</div>'
-      + ctable(cs.launch.head, cs.launch.rows, 3, cs.launch.kinds)
-      + '<div class="report-sub" style="margin-top:6px">' + escHtml(cs.launch.note) + '</div>';
-  }
   body.innerHTML = h;
 }
 
