@@ -1402,6 +1402,9 @@ function openOverallAI() {
       modalBody.innerHTML = html;
     });
 }
+// แตะพื้นที่มืดรอบกล่อง = ปิดกล่อง (ทุกกล่อง .mo) · กด Esc ก็ปิดได้
+document.addEventListener('click', function (e) { if (e.target && e.target.classList && e.target.classList.contains('mo') && e.target.classList.contains('show')) e.target.classList.remove('show'); });
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape') Array.prototype.forEach.call(document.querySelectorAll('.mo.show'), function (m) { m.classList.remove('show'); }); });
 function closeOverallAI() { document.getElementById('overallAiModal').classList.remove('show'); }
 
 // ==================== Keyword group manager ====================
@@ -1542,6 +1545,9 @@ function initExecEmbed_() {
   showLoginErr('');
   document.getElementById('loginErr').textContent = viaDept ? 'กำลังเชื่อมต่อจากการ์ดฝ่ายขาย…' : 'กำลังเชื่อมต่อจากระบบผู้บริหาร…';
   window.addEventListener('message', function (ev) {
+    if (ev.source === window.parent && ev.origin === origin && ev.data && ev.data.type === 'emb-view') {
+      document.documentElement.style.setProperty('--embTop', (Number(ev.data.top) || 0) + 'px'); return;
+    }
     if (ev.source !== window.parent || ev.origin !== origin || !ev.data || ev.data.type !== (viaDept ? 'dept-token' : 'exec-token')) return;
     if (viaDept) STATE.deptToken = String(ev.data.token || ''); else STATE.execToken = String(ev.data.token || '');
     if (entered) return;   // ส่งตั๋วซ้ำหลังตรวจแล้วยังใช้ได้ = ใช้ต่อ ไม่ต้องเริ่มใหม่

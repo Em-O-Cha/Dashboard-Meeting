@@ -263,6 +263,9 @@ table.data-table tbody tr:hover{background:#fafafa;}
 /* Keyword manager modal */
 .mo{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:300;align-items:flex-start;justify-content:center;padding:20px 16px;overflow-y:auto;}
 .mo.show{display:flex;}
+/* เปิดในกรอบ (การ์ดฝ่ายขาย / หน้าผู้บริหาร): กล่องขึ้นตรงส่วนที่กำลังดู (หน้าแม่บอกตำแหน่งมาทาง emb-view) */
+.embed-exec .mo{padding-top:calc(var(--embTop,0px) + 16px);}
+.embed-exec .mo-card{margin-top:0;}
 .mo-card{background:#fff;border-radius:16px;max-width:920px;width:100%;overflow:hidden;margin:20px 0;}
 .mo-hd{background:linear-gradient(135deg,#a50d0c,#d85d5c);padding:18px 20px;color:#fff;display:flex;justify-content:space-between;align-items:center;}
 .mo-hd h2{font-size:16px;font-weight:600;}
@@ -664,6 +667,6 @@ footer.appfoot{text-align:center;padding:20px;font-size:11.5px;color:#aaa;}
 <script src="chart.umd.js"></script>
 <script>/* ภาษาอังกฤษเมื่อเปิดจากหน้าผู้บริหารที่เลือก EN (?lang=en · ผู้ใช้ขอ 28/11/69) */if(/[?&]lang=en\b/.test(location.search)){document.write('<script src="https://em-o-cha.github.io/Department/i18n.js?v=5"><\/script><script src="https://em-o-cha.github.io/Department/i18n-embed.js?v=3"><\/script>');}</script>
 <script src="https://em-o-cha.github.io/Department/thdate.js?v=1"></script>
-<script src="dashboard.js?v=56"></script>
+<script src="dashboard.js?v=57"></script>
 </body>
 </html>
