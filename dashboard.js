@@ -8,7 +8,7 @@ var CONFIG = {
   API_URL: 'https://script.google.com/macros/s/AKfycbxjQ2iLlExID0Yqry27F-IFGlBHYEbWN6DK4Y63pv5bZhqkLdlCn3ZuedvTglTRZQBvPQ/exec'
 };
 
-var STATE = { password: '', execToken: '', dateFrom: '', dateTo: '' };
+var STATE = { password: '', execToken: '', deptToken: '', dateFrom: '', dateTo: '' };
 var lastDashboardData = null, lastTargetsData = null, lastCustomersData = null, lastSignupsData = null, lastMembersGenData = null, lastProvinceData = null, lastDecliningData = null, lastMonthlyTrendData = null;
 var isLoadingAll = false;
 var lastCustomerDetail = {};
@@ -94,12 +94,16 @@ function isApiNotConfigured_() { return !CONFIG.API_URL || CONFIG.API_URL.indexO
 
 function parseApiResponse_(res) {
   return res.text().then(function (text) {
-    try { return JSON.parse(text); } catch (e) { throw new Error('ระบบตอบกลับไม่ถูกต้อง (ไม่ใช่ JSON)'); }
+    var j; try { j = JSON.parse(text); } catch (e) { throw new Error('ระบบตอบกลับไม่ถูกต้อง (ไม่ใช่ JSON)'); }
+    // เปิดในการ์ดฝ่ายขาย: ตั๋วใช้ไม่ได้ → บอกหน้าการ์ดให้ตรวจ / ส่งตั๋วใหม่ (ผู้ใช้ขอ 16/12/69)
+    if (j && j.expired && STATE.deptToken && window.parent !== window) { try { window.parent.postMessage({ type: 'meeting-expired' }, location.origin); } catch (e) {} }
+    return j;
   });
 }
 // เปิดจาก Dashboard ผู้บริหาร (ระบบงานองค์กร) = ใช้ตั๋วผู้บริหารแทนรหัสผ่าน
 function authParams_(params) {
-  if (STATE.execToken) params.execToken = STATE.execToken;
+  if (STATE.deptToken) params.deptToken = STATE.deptToken;
+  else if (STATE.execToken) params.execToken = STATE.execToken;
   else params.password = STATE.password;
 }
 function apiGet(action, params) {
@@ -1529,16 +1533,20 @@ document.addEventListener('DOMContentLoaded', function () {
 // ==================== เปิดในกรอบของ Dashboard ผู้บริหาร (em-o-cha.github.io/Department) ====================
 // หน้าแม่ส่งตั๋วผู้บริหารมาทาง postMessage (ไม่ใส่ในลิงก์) · หน้านี้ส่งความสูงกลับไปให้กรอบปรับขนาดตาม
 function initExecEmbed_() {
-  if (window.parent === window || !/[?&]embed=exec\b/.test(location.search)) return false;
+  // ?embed=dept = เปิดในการ์ดฝ่ายขาย (ตั๋วการ์ดฝ่ายขาย แยกจากผู้บริหาร) · ?embed=exec = หน้าผู้บริหาร · หน้าตาเหมือนกัน
+  var m = /[?&]embed=(exec|dept)\b/.exec(location.search);
+  if (window.parent === window || !m) return false;
+  var viaDept = m[1] === 'dept';
   document.documentElement.classList.add('embed-exec');
-  var origin = location.origin;
+  var origin = location.origin, entered = false;
   showLoginErr('');
-  document.getElementById('loginErr').textContent = 'กำลังเชื่อมต่อจากระบบผู้บริหาร…';
+  document.getElementById('loginErr').textContent = viaDept ? 'กำลังเชื่อมต่อจากการ์ดฝ่ายขาย…' : 'กำลังเชื่อมต่อจากระบบผู้บริหาร…';
   window.addEventListener('message', function (ev) {
-    if (ev.source !== window.parent || ev.origin !== origin || !ev.data || ev.data.type !== 'exec-token') return;
-    STATE.execToken = String(ev.data.token || '');
+    if (ev.source !== window.parent || ev.origin !== origin || !ev.data || ev.data.type !== (viaDept ? 'dept-token' : 'exec-token')) return;
+    if (viaDept) STATE.deptToken = String(ev.data.token || ''); else STATE.execToken = String(ev.data.token || '');
+    if (entered) return;   // ส่งตั๋วซ้ำหลังตรวจแล้วยังใช้ได้ = ใช้ต่อ ไม่ต้องเริ่มใหม่
     apiGet('verifyPassword', {}).then(function (r) {
-      if (r && r.success) { document.getElementById('loginErr').textContent = ''; enterApp(); }
+      if (r && r.success) { entered = true; document.getElementById('loginErr').textContent = ''; enterApp(); }
       else document.getElementById('loginErr').textContent = (r && r.error) || 'เชื่อมต่อไม่สำเร็จ';
     }).catch(function (e) { document.getElementById('loginErr').textContent = 'เชื่อมต่อไม่สำเร็จ: ' + e.message; });
   });
